@@ -1,5 +1,4 @@
 /* Small-screen layouts. The approved desktop styles remain the default. */
-.responsive-menu-toggle, .responsive-only,
 /* Existing nav rules give links display:flex, so explicitly protect desktop. */
 @media (min-width: 768px) {
   header[data-responsive-header] > nav[id] > a.responsive-only { display: none; }
@@ -16,17 +15,7 @@
     gap: 1rem; min-height: 46px; width: 100%; overflow: visible;
   }
   body:has(.research-notebook) .site-header > nav a { display: inline-flex; align-items: center; min-height: 44px; }
-  body:has(.research-notebook) .hero {
-    width: calc(100% - 56px); grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr);
-    min-height: 0; gap: clamp(1.5rem,4vw,3.5rem); padding-block: clamp(3.5rem,8vw,6rem);
-  }
-  body:has(.research-notebook) .hero h1 { font-size: clamp(2.85rem,5.3vw,4rem); }
-  body:has(.research-notebook) .hero .portrait-frame {
-    height: auto; aspect-ratio: 4 / 5; min-height: 0;
-  }
-  body:has(.research-notebook) .hero .portrait-frame img { max-height: calc(100% - 24px); }
-  body:has(.research-notebook) .hero .hero-actions { gap: .5rem 1.1rem; }
-  body:has(.research-notebook) .hero-actions .text-link { min-height: 44px; }
+  body:has(.research-notebook) .site-header .responsive-menu-toggle { display: none; }
   body:has(.research-notebook) main > section.research-notebook {
     min-height: 0; display: block; padding: 3.75rem 28px 4rem;
   }
@@ -86,6 +75,7 @@
   header[data-responsive-header][data-menu-ready] :is(.header-cta,.back-link) { display: none; }
   header[data-responsive-header] .responsive-only { display: inline-flex; }
   .responsive-menu-toggle {
+    display: none;
     min-height: 44px; min-width: 44px; padding: 0 .7rem; align-items: center;
     justify-content: center; border: 1px solid var(--line); background: var(--paper-deep);
     color: var(--ink); font: 600 .875rem/1 'DM Sans',sans-serif; cursor: pointer;
@@ -105,28 +95,6 @@
   header[data-responsive-header] > nav a::after { content: none; }
   header[data-responsive-header] :is(button,a):focus-visible {
     outline: 2px solid var(--cobalt); outline-offset: 2px;
-  }
-  body:has(.research-notebook) .hero {
-    width: calc(100% - var(--compact-edge) * 2); padding: 2.3rem 0 3.4rem;
-    gap: 1.7rem; grid-template-columns: minmax(0,1fr); min-height: 0;
-  }
-  body:has(.research-notebook) .hero h1 {
-    max-width: 14ch; font-size: clamp(2.55rem,11vw,3.85rem);
-    line-height: 1; overflow-wrap: anywhere;
-  }
-  body:has(.research-notebook) .hero .hero-intro { margin-top: 1.15rem; }
-  body:has(.research-notebook) .hero .hero-actions {
-    display: flex; align-items: center; gap: .45rem 1rem; margin-top: 1.2rem;
-  }
-  body:has(.research-notebook) .hero .hero-actions .button {
-    width: auto; min-height: 48px; padding-inline: .85rem;
-  }
-  body:has(.research-notebook) .hero-actions .text-link { min-height: 44px; padding: .3rem; }
-  body:has(.research-notebook) .hero .portrait-frame {
-    height: auto; min-height: 0; aspect-ratio: 6 / 5; max-height: 26rem;
-  }
-  body:has(.research-notebook) .hero .portrait-frame img {
-    width: min(83%, 390px); max-height: calc(100% - 28px);
   }
   body:has(.research-notebook) main > section.research-notebook {
     padding: 2.7rem var(--compact-edge) 3.25rem; min-height: 0;
@@ -247,14 +215,6 @@
   .research-notebook .ra-scene .ra-labels { font-size: .8125rem; }
 }
 
-@media (min-width: 576px) and (max-width: 767px) and (orientation: landscape) {
-  body:has(.research-notebook) .hero {
-    grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); gap: 1.3rem;
-  }
-  body:has(.research-notebook) .hero h1 { font-size: clamp(2.4rem,6.5vw,3rem); }
-  body:has(.research-notebook) .hero .portrait-frame { aspect-ratio: 4 / 5; }
-}
-
 /* Keep the desktop notebook's flexible figure row after removing side labels. */
 @media (min-width: 1100px) and (min-height: 700px) {
   .research-notebook .rn-panel { grid-template-rows: auto minmax(0,1fr) auto auto; }
@@ -319,4 +279,101 @@
   .research-notebook .rn-accordion-item .ra-scene { grid-area: figure; }
   .research-notebook .rn-accordion-item .rn-idea { grid-area: idea; align-self: center; }
   .research-notebook .rn-accordion-item .rn-panel-footer { grid-area: read; }
+}
+
+/* Compose the opening around identity on small screens, with links before the fold. */
+@media (max-width: 1099px) {
+  body:has(.research-notebook) .hero {
+    --hero-gutter: var(--compact-edge, 28px);
+    width: calc(100% - 2 * var(--hero-gutter));
+    max-width: 58rem;
+    display: grid; align-items: start;
+    padding-block: clamp(1.65rem,5vw,3.7rem) clamp(2.2rem,6vw,4.5rem);
+    min-height: 0;
+  }
+  body:has(.research-notebook) .hero-copy { display: contents; }
+  body:has(.research-notebook) .hero h1 {
+    grid-area: name; width: 100%; max-width: none; margin: 0;
+    font-size: clamp(2.125rem,9.2vw,3.35rem); line-height: .98; letter-spacing: -.035em;
+    overflow-wrap: normal;
+  }
+  .hero .hero-name-line { display: block; }
+  body:has(.research-notebook) .hero-role {
+    grid-area: role; margin: 0; font-size: clamp(.94rem,3.4vw,1.06rem); line-height: 1.45;
+  }
+  body:has(.research-notebook) .hero .role-assignment {
+    grid-area: assignment; margin: 0; color: var(--muted); opacity: 1; font-size: .875rem; line-height: 1.4;
+  }
+  body:has(.research-notebook) .hero .hero-intro {
+    grid-area: intro; margin: 0; padding-top: .95rem; border-top: 1px solid var(--line);
+    font-size: clamp(1rem,2vw,1.11rem); line-height: 1.58;
+  }
+  body:has(.research-notebook) .hero .hero-background {
+    grid-area: degree; margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.45;
+  }
+  body:has(.research-notebook) .hero-portrait {
+    grid-area: portrait; align-self: start; min-width: 0;
+  }
+  body:has(.research-notebook) .hero .portrait-frame {
+    box-sizing: border-box; width: 100%; height: auto; min-height: 0;
+    aspect-ratio: 1; transform: none;
+  }
+  body:has(.research-notebook) .hero .portrait-frame img {
+    width: 88%; max-width: 100%; max-height: 88%; object-fit: contain;
+  }
+  body:has(.research-notebook) .hero .hero-actions {
+    grid-area: actions; display: grid; grid-template-columns: minmax(0,1.24fr) minmax(0,1fr);
+    align-items: stretch; gap: .6rem; width: 100%; max-width: 26rem; margin: .15rem 0 0;
+  }
+  body:has(.research-notebook) .hero .hero-actions a {
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    min-height: 48px; width: 100%; padding: .45rem .5rem;
+    font-size: .875rem; line-height: 1.3; text-align: center;
+  }
+  body:has(.research-notebook) .hero .hero-actions .text-link { border: 1px solid var(--line); }
+  body:has(.research-notebook) .hero .hero-actions a > span { display: none; }
+  body:has(.research-notebook) .hero .hero-actions a:focus-visible {
+    outline: 2px solid var(--cobalt); outline-offset: 3px;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.research-notebook) .site-header > .identity { width: 48px; }
+  body:has(.research-notebook) .site-header > .identity > span:last-child { display: none; }
+  body:has(.research-notebook) .hero {
+    grid-template-columns: minmax(0,1fr) clamp(5.25rem,26vw,9rem);
+    grid-template-areas: "name portrait" "role role" "assignment assignment" "intro intro" "degree degree" "actions actions";
+    grid-template-rows: auto auto auto auto auto auto; gap: .72rem .85rem;
+  }
+  body:has(.research-notebook) .hero h1 { align-self: center; }
+  body:has(.research-notebook) .hero .role-assignment { margin-top: -.42rem; }
+  body:has(.research-notebook) .hero .hero-intro { margin-top: .12rem; }
+  body:has(.research-notebook) .hero .hero-actions { max-width: none; }
+  body:has(.research-notebook) .hero :is(.portrait-grid,.portrait-thread,.portrait-accent,.portrait-orb) { display: none; }
+  body:has(.research-notebook) .hero .portrait-frame { background: var(--paper-deep); }
+}
+@media (min-width: 768px) and (max-width: 1099px), (min-width: 576px) and (max-width: 767px) and (orientation: landscape) {
+  body:has(.research-notebook) .hero {
+    grid-template-columns: minmax(0,1fr) clamp(10rem,27vw,18rem);
+    grid-template-areas: "name portrait" "role portrait" "assignment portrait"
+      "intro portrait" "degree portrait" "actions portrait";
+    grid-template-rows: auto auto auto auto auto auto;
+    gap: .8rem clamp(1.35rem,4.6vw,3.4rem);
+  }
+  body:has(.research-notebook) .hero h1 { font-size: clamp(2.6rem,6.15vw,4.25rem); }
+  body:has(.research-notebook) .hero-portrait { align-self: center; }
+  body:has(.research-notebook) .hero .portrait-frame { aspect-ratio: 4 / 5; }
+  body:has(.research-notebook) .hero .role-assignment { margin-top: -.45rem; }
+}
+
+/* Landscape phones: keep the identity and actions together on a short screen. */
+@media (min-width: 576px) and (max-width: 767px) and (orientation: landscape) {
+  body:has(.research-notebook) .hero {
+    grid-template-areas: "name portrait" "role portrait" "assignment portrait"
+      "actions portrait" "intro intro" "degree degree";
+    grid-template-columns: minmax(0,1fr) clamp(7.75rem,22vw,10.5rem);
+    padding-top: 1.4rem;
+    row-gap: .7rem;
+  }
+  body:has(.research-notebook) .hero .portrait-frame { aspect-ratio: 1; }
+  body:has(.research-notebook) .hero .hero-intro { margin-top: .6rem; }
 }
