@@ -205,11 +205,6 @@
   .figure-lightbox__bar { padding: max(.6rem,env(safe-area-inset-top)) var(--compact-edge) .6rem; }
 }
 
-/* The narrow desktop rules set a frame height for snap scrolling. Disable that
-   only in the tablet range so content height can follow the actual viewport. */
-@media (max-width: 1099px) {
-  html:has(.research-notebook) { scroll-snap-type: none; }
-}
 @media (max-width: 359px) {
   .research-notebook .rn-tab > strong { font-size: 1.15rem; }
   .research-notebook .ra-scene .ra-labels { font-size: .8125rem; }
@@ -376,4 +371,48 @@
   }
   body:has(.research-notebook) .hero .portrait-frame { aspect-ratio: 1; }
   body:has(.research-notebook) .hero .hero-intro { margin-top: .6rem; }
+}
+
+/* Native chapter stops. A chapter may grow past the viewport; the browser
+   then permits free scrolling inside it before the next chapter stop. */
+body:has(.research-notebook) :is(
+  .site-header, .work-section, .secondary-work-group, .work-section > .role-spotlight,
+  .work-section > .system-spotlight, .related-projects > article
+) { scroll-snap-align: none; }
+html:has(.research-notebook) { scroll-snap-type: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-chapter-ready]:has(.research-notebook):not(:has(.rn-accordion[data-switching])) { scroll-snap-type: y mandatory; }
+  body:has(.research-notebook) { --chapter-header-fallback: 88px; }
+  body:has(.research-notebook) :is(
+    main > section:is(.hero, .research-notebook, .research-section, .experience-section, .stories-section),
+    .projects-chapter
+  ) {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* Treat the heading, site navigation and masthead as a single first frame. */
+  body:has(.research-notebook) main > section.hero {
+    --chapter-header-height: var(--landing-header-height, var(--chapter-header-fallback));
+    min-height: calc(100dvh - var(--chapter-header-height));
+    scroll-margin-block-start: var(--chapter-header-height);
+  }
+  /* Finish on Writing and the compact contact footer together. */
+  body:has(.research-notebook) main > section.stories-section {
+    min-height: calc(100dvh - var(--chapter-footer-height, 10rem));
+    scroll-margin-block-end: var(--chapter-footer-height, 10rem);
+  }
+  body:has(.research-notebook) .portfolio-footer {
+    scroll-margin-top: 0;
+    scroll-snap-align: end;
+    scroll-snap-stop: normal;
+  }
+}
+@media (max-width: 1099px) {
+  body:has(.research-notebook) { --chapter-header-fallback: 104px; }
+}
+@media (max-width: 767px) {
+  body:has(.research-notebook) { --chapter-header-fallback: calc(49px + .9rem); }
 }

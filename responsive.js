@@ -34,4 +34,48 @@
     });
     window.addEventListener('hashchange', () => close());
   }
+  const footer = document.querySelector('body:has(.research-notebook) > .portfolio-footer');
+  if (footer) {
+    const page = document.documentElement;
+    const measureFooter = () => page.style.setProperty('--chapter-footer-height', `${footer.getBoundingClientRect().height}px`);
+    measureFooter();
+    if ('ResizeObserver' in window) new ResizeObserver(measureFooter).observe(footer);
+    // Let fonts and responsive disclosures settle before picking a snap point.
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => {
+      page.dataset.chapterReady = '';
+    }));
+
+    // Native snap allows a gesture to overshoot into a long section. Finish
+    // that transition at the heading, while keeping scrolling within it free.
+    const chapters = [...document.querySelectorAll('main > section, main > .projects-chapter')];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let settledY = window.scrollY;
+    let entry = null;
+    let idle;
+    const clearEntry = () => { entry = null; clearTimeout(idle); };
+    function rememberEntry(event) {
+      if (!page.hasAttribute('data-chapter-ready') || motion.matches ||
+          event.target.closest?.('dialog[open]') ||
+          (event.type === 'wheel' && (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) ||
+          (event.type === 'touchmove' && event.touches.length !== 1)) return;
+      entry ??= {
+        y: settledY,
+        next: chapters.find((chapter, i) => i > 0 && chapter.getBoundingClientRect().top + window.scrollY > settledY + 2)
+      };
+      clearTimeout(idle);
+      // An input at the page edge may not produce a scrollend event.
+      idle = setTimeout(() => { if (entry && window.scrollY === entry.y) clearEntry(); }, 350);
+    }
+    addEventListener('wheel', rememberEntry, {passive: true});
+    addEventListener('touchmove', rememberEntry, {passive: true});
+    addEventListener('hashchange', clearEntry);
+    addEventListener('pointerdown', clearEntry, {passive: true});
+    document.addEventListener('scrollend', () => {
+      const start = entry;
+      settledY = window.scrollY;
+      clearEntry();
+      if (!start?.next || motion.matches || window.scrollY <= start.y) return;
+      if (start.next.getBoundingClientRect().top < -2) start.next.scrollIntoView({block:'start', behavior:'smooth'});
+    });
+  }
 })();
